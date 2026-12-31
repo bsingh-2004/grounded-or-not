@@ -1,101 +1,130 @@
 # Grounded or Not
 
-This Python checker compares an AI answer with a short policy. For each claim, it prints a verdict, a reason and the closest policy statement it found.
+A simple rule-based Python application that checks whether an AI-generated answer is supported by a reference document.
 
-## Run the checker
+The checker identifies individual claims, finds relevant evidence and classifies each claim based on the information available in the reference document.
 
-Use Python 3. No extra packages or API keys are needed.
+## Features
 
-```bash
-python checker.py
-```# Grounded or Not
+- Claim extraction from AI-generated answers
+- Text normalization
+- Jaccard similarity for evidence retrieval
+- Numerical comparison
+- Simple negation detection
+- Claim-level verdicts with explanations
+- 17 automated unit tests
 
-This Python checker compares an AI answer with a short policy. For each claim, it prints a verdict, a reason and the closest policy statement it found.
+## Technologies Used
 
-## Run the checker
+- Python 3
+- re (Regular Expressions)
+- unittest (Unit Testing)
 
-Use Python 3. No extra packages or API keys are needed.
+No external dependencies, paid APIs or language models are required.
 
-```bash
-python checker.py
-```
+## Project Structure
 
-Enter the policy on one line and the AI answer on the next.
+- checker.py — Main implementation of the grounding checker.
+- test_checker.py — Automated unit tests.
+- README.md — Project documentation.
+- .gitignore — Excludes unnecessary files from version control.
 
-**Policy**
+## How to Run
 
-Returns are free. The delivery fee is ₹50. Refunds are available within 7 days.
+Clone the repository:
 
-**AI answer**
+    git clone https://github.com/bsingh-2004/grounded-or-not.git
 
-Returns are free. The delivery fee is ₹100. Customers receive free gifts. Refunds are available within 7 days.
+Navigate to the project directory:
 
-| Claim | Verdict | Reason |
-|---|---|---|
-| Returns are free. | Supported | The policy says this directly. |
-| The delivery fee is ₹100. | Contradicted | The policy specifies ₹50. |
-| Customers receive free gifts. | Unsupported | The policy says nothing about gifts. |
-| Refunds are available within 7 days. | Supported | The time limit matches. |
+    cd grounded-or-not
 
-## How it works
+Run the application:
 
-1. Split the policy and answer into sentences and simple clauses.
-2. Normalize capitalization, common contractions and decimals.
-3. Prefer an exact match. Otherwise, rank policy statements by Jaccard similarity, the number of shared words divided by the number of distinct words across both statements.
-4. Mark exact matches as supported and direct negations or clear changes to a fixed amount as contradicted. Mark uncertain claims as unsupported.
+    python checker.py
 
-A high similarity score alone cannot prove a claim. For example, the two delivery fee statements share almost every word but give different amounts.
+Enter the reference document followed by the AI-generated answer.
 
-## Run the tests
+## Example
 
-```bash
-python -m unittest -v
-```
-
-The tests cover supported, unsupported and mixed answers, changed fees, negation, compound sentences and empty inputs.
-
-## Limitations and next step
-
-The checker can miss paraphrases. It marks “There is no charge for returns” as unsupported even when the policy says “Returns are free.” It can also pick a weak match because of one shared word, such as “free” in the gift example.
-
-With more time, I would test sentence embeddings on paraphrases and keep the checks for changed amounts and negation.
-
-Enter the policy on one line and the AI answer on the next.
-
-**Policy**
+### Reference Document
 
 Returns are free. The delivery fee is ₹50. Refunds are available within 7 days.
 
-**AI answer**
+### AI-Generated Answer
 
 Returns are free. The delivery fee is ₹100. Customers receive free gifts. Refunds are available within 7 days.
 
+### Expected Results
+
 | Claim | Verdict | Reason |
 |---|---|---|
-| Returns are free. | Supported | The policy says this directly. |
-| The delivery fee is ₹100. | Contradicted | The policy specifies ₹50. |
-| Customers receive free gifts. | Unsupported | The policy says nothing about gifts. |
-| Refunds are available within 7 days. | Supported | The time limit matches. |
+| Returns are free. | Supported | Directly stated in the reference. |
+| The delivery fee is ₹100. | Contradicted | The reference specifies ₹50. |
+| Customers receive free gifts. | Unsupported | No information about free gifts is provided. |
+| Refunds are available within 7 days. | Supported | Matches the reference document. |
 
-## How it works
+## How It Works
 
-1. Split the policy and answer into sentences and simple clauses.
-2. Normalize capitalization, common contractions and decimals.
-3. Prefer an exact match. Otherwise, rank policy statements by Jaccard similarity, the number of shared words divided by the number of distinct words across both statements.
-4. Mark exact matches as supported and direct negations or clear changes to a fixed amount as contradicted. Mark uncertain claims as unsupported.
+### 1. Claim Extraction
 
-A high similarity score alone cannot prove a claim. For example, the two delivery fee statements share almost every word but give different amounts.
+The reference document and AI-generated answer are divided into sentences and simple independent clauses.
 
-## Run the tests
+### 2. Text Normalization
 
-```bash
-python -m unittest -v
-```
+Text is converted to lowercase. Common contractions, unnecessary whitespace and decimal formats are normalized.
 
-The tests cover supported, unsupported and mixed answers, changed fees, negation, compound sentences and empty inputs.
+### 3. Evidence Retrieval
 
-## Limitations and next step
+Jaccard similarity is used to identify the most relevant reference statement for each claim.
 
-The checker can miss paraphrases. It marks “There is no charge for returns” as unsupported even when the policy says “Returns are free.” It can also pick a weak match because of one shared word, such as “free” in the gift example.
+    Jaccard Similarity = Common Words / Total Unique Words
 
-With more time, I would test sentence embeddings on paraphrases and keep the checks for changed amounts and negation.
+Exact matches are given priority.
+
+### 4. Claim Classification
+
+Each claim is classified into one of three categories.
+
+- **Supported** — The reference directly supports the claim.
+- **Contradicted** — A direct negation or a clear numerical conflict is detected.
+- **Unsupported** — The available evidence is insufficient to verify the claim.
+
+Similarity alone does not determine whether a claim is supported. Additional comparison rules are applied to the selected evidence.
+
+## Testing
+
+Run the automated tests using:
+
+    python -m unittest -v
+
+The project includes 17 automated tests covering:
+
+- Fully supported answers
+- Unsupported answers
+- Partially supported answers
+- Compound sentences
+- Numerical contradictions
+- Decimal normalization
+- Negation detection
+- Conditional statements
+- Evidence selection
+- Empty inputs
+
+All 17 included tests passed during development.
+
+## Limitations
+
+- The checker relies on word overlap and predefined rules.
+- It may fail to identify semantically equivalent sentences with different wording.
+- Complex grammatical structures and conditional statements may produce incorrect results.
+- Numerical comparisons are limited to simple cases.
+- A shared word can sometimes lead to irrelevant evidence being retrieved.
+
+For example, the checker may classify "There is no charge for returns" as unsupported even when the reference states "Returns are free."
+
+## Future Improvements
+
+With more time, I would explore sentence embeddings to improve semantic matching and recognize paraphrased claims.
+
+I would also evaluate Natural Language Inference (NLI) models to improve contradiction detection and test the checker against a larger, manually labelled dataset.
